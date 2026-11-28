@@ -56,7 +56,7 @@ Rendered by `python tools/notebook.py render`.
 <!-- counts:start -->
 | Exp | Runs | Planned | Running | Succeeded | Failed |
 |---|---|---|---|---|---|
-| E00 | 4 | 0 | 0 | 4 | 0 |
+| E00 | 5 | 0 | 0 | 5 | 0 |
 | E01 | 10 | 0 | 0 | 10 | 0 |
 | E02 | 1 | 0 | 0 | 1 | 0 |
 | E03 | 0 | 0 | 0 | 0 | 0 |

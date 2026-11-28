@@ -1573,3 +1573,61 @@ for Kushal's review.
 - **No pilot run registered.** R-CS cannot fire at the pilot's K = 16, so a
   pilot would only repeat the arithmetic.
 
+
+## 2026-11-28: Prereg v1.0 review fixes (Kushal's review of PR #36)
+
+Santosh.
+
+Branch `santosh/prereg-v1.0-review-fixes`, from `main` at `e8ad925`.
+
+**Correction to 2026-11-23 (later), "D-019 filed":** the R-CS thresholds
+were 27 and 51 only because the check assumed Z₁ = 0. Run 1 has Z₁ = 1
+whenever it finds anything. The correct thresholds are 32 (U < 0.2) and
+59 (U < 0.1), with U(16) = 0.421. Kushal found this.
+
+**Did:**
+- **`PREREGISTRATION.md`:**
+  - PH1 (E09/E10) gets an exclusive three-way rule: supported, not
+    supported or inconclusive. It also says what the bootstrap resamples:
+    items within each experiment, with E10 resampled by family, and
+    B = 2,000.
+  - PH5 is split into PH5a (H10b) and PH5b (H10c), with the thresholds
+    unchanged. The understating direction moves to a rationale paragraph,
+    because H10d tests shrinkage, not a change of sign.
+  - §0 now lists the SynthSAEBench files read by E02-R001 and
+    `marginal_p()`, and E00-R005.
+  - `PAPER-PLAN.md`: C5 now maps to PH5a and PH5b.
+- **E13:** R-CS is out of the prereg block, in a new §2b (descriptive;
+  D-019 update). The second "§2a" heading is gone. The test now uses
+  Z₁ = 1 and asserts 32 and 59; the Z₁ = 0 case (27 and 51) is kept as a
+  second check. Related work now says 32 and 59.
+- **E00-R005:** a check of `chiu_chao_q1` and `chao2_adj`.
+  - The criteria went into E00 §2b and were committed (`6ac7812`) before
+    the run.
+  - C1 (hand examples) and C2 (algebra) pass.
+  - C3 (simulation) is descriptive; see E00 §5.
+  - The negative-Q̂1 shares were computed after the run, and are labelled
+    so (`results/E00/E00-R005/posthoc_negative.md`).
+- **E05 (c), option B (D-020):**
+  - reinstated as descriptive in §2 and §2a, and the stale "(c) Dropped"
+    line replaced;
+  - new contingency row;
+  - `analysis/e05/run.py` records (c) on the injected and the oracle
+    history;
+  - `analyse.py` reports it in its own table, outside H5a;
+  - the test checks that (c) never becomes H5a's best correction.
+- **E04:** H4c now names correction (b). Chiu-Chao is reported beside it
+  as descriptive (`chao2_cc_ratio` in `analysis/e04/sae_arm.py`).
+- **Filings:**
+  - `FREEZE-V1.md`: Kushal's approvals (items 4, 5 and 6, the UTF-8
+    scripts, D-018 and the PREREG lock), items 18–20, and the dates
+    (fixes Dec 1, v1.0 Dec 2, v1.1 go/no-go Dec 8, v1.2 Jan 5);
+  - DECISIONS: D-018 accepted, D-019 update, D-020;
+  - Q-D10 updated.
+
+**For Kushal (his pages, not edited):** on the E10 page, H10b and H10c
+still say "→ PH5". They should say PH5a and PH5b.
+
+**Next:**
+- Kushal reviews this PR and E03, then gives four-eyes sign-off;
+- v1.0 freeze on Dec 2.

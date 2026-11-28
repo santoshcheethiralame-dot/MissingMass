@@ -102,14 +102,61 @@ into `main`. Branch `santosh/prereg-v1.0-freeze` now carries it.
   - E13 §2 now adds it as rule R-CS. It is descriptive, with no hypothesis.
   - The arithmetic says it cannot stop before 27 runs (target 0.8) or 51
     runs (target 0.9). On E13's testbeds it will therefore act as R-fixed.
+    **Corrected 2026-11-28: 32 and 59**, because Z₁ = 1 (see below).
   - Code is in `crsafety.stopping`, with tests. Kushal reviews it with the
     E13 page.
+
+**Status on 2026-11-28 (Santosh), after Kushal's review of PR #36.**
+Branch `santosh/prereg-v1.0-review-fixes`.
+
+Kushal approved:
+- item 4 (leave-cell-out truth for E02);
+- items 5 and 6 (E05 wording);
+- the UTF-8 changes in his `analysis/e08`–`e10/analyse.py`;
+- D-018 (he takes scouting round 2 on 2026-12-03);
+- locking `PREREGISTRATION.md` in the v1.0 chain, once the fixes below
+  have landed.
+
+He has not yet given four-eyes sign-off. He gives it after these fixes
+land and he has read E03.
+
+Fixes in this PR:
+- **PH1 (E09/E10):** an exclusive three-way rule.
+  - Supported if the 95% CI lies within [−0.10, 0.10].
+  - Not supported if it lies entirely outside.
+  - Inconclusive otherwise.
+  - The bootstrap resamples items within each experiment (E10 by
+    encoding family), with B = 2,000.
+- **PH5:** split into PH5a (H10b) and PH5b (H10c), with the thresholds
+  unchanged. The understating direction moves to a rationale paragraph,
+  since no v1.0 hypothesis tests a change of sign; H10d asks only whether
+  the bias shrinks.
+- **PREREGISTRATION §0:** now also lists what E02-R001 and `marginal_p()`
+  read: the firing-probability array, `hierarchy.json`, the world config
+  and the zoo's runner configs.
+- **Item 19, R-CS:** moved out of the E13 lock into a descriptive §2b.
+  - The arithmetic now goes in related work.
+  - The thresholds were wrong. With Z₁ = 1, U first drops below 0.2 at
+    k = 32 and below 0.1 at k = 59 (27 and 51 hold only if Z₁ = 0).
+  - Test fixed.
+- **E05 (c), option B:** both of us voted for it.
+  - E00-R005 checked `chiu_chao_q1`/`chao2_adj` against hand examples and
+    algebra (pass). An error-free simulation is reported as descriptive.
+  - (c) is reinstated in E05 §2/§2a as descriptive. It is kept out of
+    H5a's candidate set.
+  - E04 H4c now names the correction (b); Chiu-Chao is reported beside it.
+
+Dates (Kushal's proposal, agreed):
+- fixes by Dec 1;
+- v1.0 freeze Dec 2;
+- v1.1 go/no-go Dec 8, after his E08-R001 and E10-R002 pilots;
+- v1.2 stays Jan 5.
 
 ## 1. Results the freeze builds on (Kushal reviews)
 
 | Item | Where | What to check |
 |---|---|---|
-| E00 estimator library: R001–R004 | `notebook/experiments/E00-estimator-library.md` §5, `results/E00/` | 437 + 1,744 R comparisons pass; formula conventions D-008; D-009 (log-linear ported, breakaway via Rscript, Chiu-Chao left out) |
+| E00 estimator library: R001–R004 | `notebook/experiments/E00-estimator-library.md` §5, `results/E00/` | 437 + 1,744 R comparisons pass; formula conventions D-008; D-009 (log-linear ported, breakaway via Rscript, Chiu-Chao left out); R005 (2026-11-28): Chiu-Chao formula check, C1/C2 pass, simulation descriptive (D-020) |
 | E01 simulation study: R001–R008 | E01 §5, `results/E01/analysis/summary.md` | Verdicts H1a–H1f; gate G1 passed; exploratory runs R006–R008 labelled as such |
 | D-010 part A: interval method | `notebook/DECISIONS.md` | The realized-coverage bootstrap replaces the iNEXT interval (0.906 vs 0.760 coverage in the base cell) |
 
@@ -120,9 +167,9 @@ into `main`. Branch `santosh/prereg-v1.0-freeze` now carries it.
 | 1 | † thresholds of PH1 | **Agreed (Kushal, Santosh):** keep 0.05 in ≥ 80% of cells for E02/E06, which carry PH1. The E09/E10 part is replaced by item 17 | D-010 B; E01-R006; Kushal's positions |
 | 2 | PH2 at small N | **Agreed:** restrict the "intervals miss N" half to testbeds with N ≥ 500 (E02, E06); keep "Chao2 < N" everywhere; H9b stays descriptive. The prereg states that the restriction comes from E01 H1b (D-005, prior knowledge) | D-010 B; E01 H1b; Kushal's positions |
 | 3 | PH3a ratio, PH4, PH5 | **Agreed:** keep 2, 0.05 and 0.05. PH4/PH5 are read against the catcher-agnostic truth (item 16). Power: E10 planted blind spots M = 20 → 40; a second E08 target model if Q-B3 allows; report the minimal detectable effect next to each verdict. PH3a's ratio stays 2 and is **not** revisited after the E03 pilot (Santosh), since E03 freezes at v1.0 | D-010 B; Kushal's positions |
-| 4 | Truth for E02 and E06 | Leave-cell-out truth as primary (the pooled truth is biased by up to +0.07) | D-011 |
-| 5 | E05 MI variant | Labelled-calibrated MI (e2) primary; free mixture (e1) reported | E05 §2a; pilots R004/R005 |
-| 6 | E05 f1-free estimator | Keep `breakaway_nof1` as specified and report its failure; do not add another. Both it and a truncated beta-binomial alternative (`crsafety.betabinomial_nof1`, tried on the pilot's stored frequency tables) are unusable at K = 10: medians −18% to −43% and +8% to +220% respectively, with blow-ups on heavy-tailed worlds | E05 §2a; LOG 2026-10-22 |
+| 4 | Truth for E02 and E06 | **Approved (Kushal, 2026-11-28).** Leave-cell-out truth as primary (the pooled truth is biased by up to +0.07) | D-011 |
+| 5 | E05 MI variant | **Approved (Kushal, 2026-11-28).** Labelled-calibrated MI (e2) primary; free mixture (e1) reported | E05 §2a; pilots R004/R005 |
+| 6 | E05 f1-free estimator | **Approved (Kushal, 2026-11-28).** Keep `breakaway_nof1` as specified and report its failure; do not add another. Both it and a truncated beta-binomial alternative (`crsafety.betabinomial_nof1`, tried on the pilot's stored frequency tables) are unusable at K = 10: medians −18% to −43% and +8% to +220% respectively, with blow-ups on heavy-tailed worlds | E05 §2a; LOG 2026-10-22 |
 | 7 | Licences | Code MIT; docs and released data CC BY 4.0 | D-006 (repository owner) |
 | 8 | Disclosure notice window | **Agreed:** 30 days, extendable to 90 on the provider's request with the reason logged. Kushal owns it, including the pre-release check that no E10 blind spot mirrors a deployed product's weakness (before M4) | `DISCLOSURE.md`; Kushal's positions |
 | 9 | E01 H1c design flaw | Note in the paper that the dependence factor sat on σ = 1 heterogeneity; no re-run (E01 is not frozen, but its verdicts stand as run) | E01 §5 |
@@ -134,8 +181,9 @@ into `main`. Branch `santosh/prereg-v1.0-freeze` now carries it.
 | 15 | E15 SAE arm | Pooled-12 truth for marks; observed covariates via proxy map primary; H15c compares marks conditional on ≥ 1 catch; **pilot R005: 6 marks make calibration worse than Chao-Jost, ≥ 20 needed; H15b's 30% unlikely where Chao-Jost holds** | E15 §2a; E15-R005 |
 | 16 | E08/E10 primary truth (Kushal's review) | D-013 code supports both. Kushal proposes the catcher-agnostic truth (`cells:L3` for E08, `cells:A1,A5` or all arms for E10) as co-primary for H8a/H10b; own-reference truth secondary. Santosh agrees | D-013; review §5 |
 | 17 | PH1 † for E09/E10 (Kushal's counter-proposal) | Pool Ĉ − C over cells and items with a bootstrap CI: supported if the CI lies within ±0.10; not supported if it excludes 0 by > 0.05; state that E09/E10 are underpowered for PH1 and E02/E06 carry it. Santosh agrees; replaces D-010 B's E09/E10 part | review, positions |
-| 19 | E13 comparator R-CS (scouting round 1) | Add Li et al.'s anytime bound (arXiv 2611.15835) to E13 as rule R-CS: descriptive, no hypothesis; prediction from arithmetic: it cannot stop before k = 27 / 51 for targets 0.8 / 0.9. Proposed by Santosh; Kushal to review | D-019; E13 §2, §2a (R-CS) |
-| 18 | PH5 wording (Kushal's review §2.1) | Reword PH5 so the direction follows the adaptation: cross-run revisiting overstates coverage, steering to new holes understates it (E01 H1d: +0.07 vs −0.15); within-run adaptation is tested against the catcher-agnostic truth (item 16) | review §2.1, §5 |
+| 19 | E13 comparator R-CS (scouting round 1) | **Agreed 2026-11-28 (Kushal's review): out of the lock.** R-CS is a descriptive comparator in E13 §2b, not pre-registered; the arithmetic goes in related work. With Z₁ = 1 it cannot stop before k = 32 / 59 for targets 0.8 / 0.9 (the earlier 27 / 51 assumed Z₁ = 0) | D-019, D-019 update; E13 §2b |
+| 20 | E05 (c) Chiu-Chao (Q-D10) | **Agreed 2026-11-28: option B.** E00-R005 first (pass), then (c) reinstated as descriptive in E05 §2/§2a, outside H5a; E04 H4c text updated | D-020; E00-R005 |
+| 18 | PH5 wording (Kushal's review §2.1) | **Done 2026-11-28:** PH5 split into PH5a/PH5b, understating direction in the rationale. Original proposal: reword PH5 so the direction follows the adaptation: cross-run revisiting overstates coverage, steering to new holes understates it (E01 H1d: +0.07 vs −0.15); within-run adaptation is tested against the catcher-agnostic truth (item 16) | review §2.1, §5 |
 
 ## 3. Staged freeze (D-015): pages to lock at v1.0, v1.1 and v1.2
 
@@ -145,8 +193,8 @@ starts before its page is frozen.
 
 | Stage | When | What locks |
 |---|---|---|
-| **v1.0** | Nov 6–8 | `PREREGISTRATION.md` (hypotheses and every threshold, including items 16–18), the decisions in section 2, and the pages E02, E03, E05, E13 |
-| **v1.1** | about Nov 22 | E08 and E10, after their pilots (R001, R002) and the judge check (H4, Nov 12). E10's monitor is rebuilt for M = 40 before its R001 |
+| **v1.0** | Dec 2 (was Nov 6–8) | `PREREGISTRATION.md` (hypotheses and every threshold, including items 16–18), the decisions in section 2, and the pages E02, E03, E05, E13 |
+| **v1.1** | go/no-go Dec 8 (was about Nov 22) | E08 and E10, after their pilots (R001, R002) and the judge check (H4, Nov 12). E10's monitor is rebuilt for M = 40 before its R001 |
 | **v1.2** | about Jan 5 | E09, after the R004 pilot (Dec 18) and before the T1 runs (Jan 17). The T3 tool (D-014) is final by then |
 
 Conditions (Santosh):
@@ -164,8 +212,8 @@ Conditions (Santosh):
 |---|---|---|---|---|
 | E02 | v1.0 | Santosh → Kushal | R001 inventory on Kaggle (allowed before the freeze) | code ready (`analysis/e02/`); run R001 first |
 | E03 | v1.0 | Santosh → Kushal | uses E02-R001 | code ready (`analysis/e03/bakeoff.py`) |
-| E05 | v1.0 | Santosh → Kushal | R004, R005 done | §2a drafted; decisions 5–6; confirmatory scripts ready: `analysis/e05/run.py`, `analyse.py` |
-| E13 | v1.0 | Santosh → Kushal | R003 (simulated) done | confirmatory runner ready: `analysis/e13/run.py` (R-CS added 2026-11-23, item 19); data from E02/E06/E09/E10 later |
+| E05 | v1.0 | Santosh → Kushal | R004, R005 done | §2a drafted; decisions 5–6 approved; (c) reinstated as descriptive (item 20); confirmatory scripts ready: `analysis/e05/run.py`, `analyse.py` |
+| E13 | v1.0 | Santosh → Kushal | R003 (simulated) done | confirmatory runner ready: `analysis/e13/run.py` (R-CS descriptive, outside the lock, §2b; item 19); data from E02/E06/E09/E10 later |
 | E08 | v1.1 | Kushal → Santosh | R001, R002; judge check H4 | frozen analysis script ready: `analysis/e08/analyse.py` (`--truth`, D-013) |
 | E10 | v1.1 | Kushal → Santosh | R001 (monitor, M = 40), R002 (difficulty) | frozen analysis script ready: `analysis/e10/analyse.py`; decision 10 |
 | E09 | v1.2 | Kushal → Santosh | R004 (pilot organisms, Dec 18) | frozen analysis script ready: `analysis/e09/analyse.py`; T3 tool per D-014 |

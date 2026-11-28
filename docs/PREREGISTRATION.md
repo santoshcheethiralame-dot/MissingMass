@@ -58,14 +58,30 @@ This is not a blind start. Before v1.0 we had seen:
   - E08 serving checks (R008–R013);
   - E09 tool checks (R003, R009, R010);
   - E06/E11 seeding checks.
+- the SynthSAEBench files read by E02-R001 (2026-11-22) and by the
+  `marginal_p()` fix (2026-11-23):
+  - the world's firing-probability array and `hierarchy.json`;
+  - the world config;
+  - the zoo's 175 `runner_config.json` files;
+  - each SAE's decoder matrix, loaded only to read its shape
+    (`results/E02/E02-R001/inventory.json`).
+  From these we know: the zoo is complete; it was trained on the v2 world;
+  the stored rates are compensated (max 0.915), and the marginal p_i lie in
+  [5e-4, 0.4].
 - the literature found by scouting round 1 (2026-11-23,
   `research/notes/scout-2026-11-23.md`). Li et al. (arXiv 2611.15835) led
-  to the E13 comparator R-CS (D-019). Its predicted behaviour comes from the
-  bound's arithmetic, not from data.
+  to the E13 comparator R-CS (D-019). R-CS is descriptive and not
+  pre-registered (E13 §2b). Its predicted behaviour comes from the bound's
+  arithmetic, not from data.
+- E00-R005 (2026-11-28): the check of the Chiu-Chao functions, run on hand
+  examples, expected counts and simulated error-free histories. It
+  produced no E04 or E05 outcome. It led to E05 (c) being reinstated as
+  descriptive (D-020).
 
-We had **not** seen any SynthSAEBench SAE weights or features, any audit
-output from an LLM auditor, or any LLM attacker's output against the E10
-monitor.
+We had **not** run any SynthSAEBench SAE on activations. We had not
+compared or matched any SAE features, computed any E02 or E03 outcome,
+seen audit output from an LLM auditor, or seen an LLM attacker's output
+against the E10 monitor.
 
 These design choices were informed by the prior knowledge:
 - coverage, not N, as the primary estimand;
@@ -141,12 +157,21 @@ E08–E10.
 
 | ID | Hypothesis | Experiments | Supported if | Not supported if |
 |---|---|---|---|---|
-| **PH1** | **Coverage is estimable.** With independent, non-adaptive runs and oracle identity, estimated coverage is close to true coverage. | E02, E06 (carry the claim); E09, E10 non-adaptive arm (pooled rule) | **E02, E06:** \|Ĉ − C\| ≤ 0.05 in ≥ 80% of pre-specified evaluation cells (lower 95% bound of the share ≥ 70%). **E09, E10:** Ĉ − C pooled over cells and items, with a bootstrap 95% CI lying within ±0.10 | **E02, E06:** upper 95% bound of the share < 80%. **E09, E10:** the CI excludes 0 by more than 0.05 in either direction. E09 and E10 are underpowered for PH1 (14–40 items); E02 and E06 carry it |
+| **PH1** | **Coverage is estimable.** With independent, non-adaptive runs and oracle identity, estimated coverage is close to true coverage. | E02, E06 (carry the claim); E09, E10 non-adaptive arm (pooled rule) | **E02, E06:** \|Ĉ − C\| ≤ 0.05 in ≥ 80% of pre-specified evaluation cells (lower 95% bound of the share ≥ 70%). **E09, E10:** the pooled Ĉ − C has a bootstrap 95% CI that lies within [−0.10, 0.10]. Pooled Ĉ − C is the mean of Ĉ − C over the non-adaptive cells: each E09 configuration and E10 arm A1. The bootstrap resamples items within each experiment: E09 organisms singly, and E10 blind spots as whole encoding families (cluster bootstrap, `crsafety.testbed.boot_items`). It recomputes Ĉ and C in every cell, with B = 2,000 and a percentile interval | **E02, E06:** upper 95% bound of the share < 80%. **E09, E10:** the CI lies entirely outside [−0.10, 0.10]. Otherwise PH1 for E09/E10 is **inconclusive**. E09 and E10 are underpowered for PH1 (14–40 items); E02 and E06 carry it |
 | **PH2** | **Counts are only lower bounds.** Under heterogeneous detection, richness estimators fall below N, and their standard intervals do not cover N. | E02, E06 (both parts); E09 (first part only, H9b descriptive) | Chao2 < N in ≥ 90% of cells with CV(π) ≥ 1, **and**, in testbeds with N ≥ 500 (E02, E06), log-normal Chao2 95% CIs cover N in < 50% of those cells | Either condition fails. The interval part is restricted to N ≥ 500 because E01 H1b showed it fails at small N (D-005: prior knowledge) |
 | **PH3** | **Identity errors dominate, and can be partly corrected.** (a) Matched histories give larger coverage and richness errors than oracle histories. (b) At least one correction recovers most of the injected-error bias. | E02, E03, E05 | (a) median ratio \|error_matched\| / \|error_oracle\| ≥ 2 at the default matcher (not revisited after the E03 pilot); (b) a correction cuts \|relative bias\| of Chao2 by ≥ 50% at false non-match rate 0.10 | (a) ratio < 1.25; (b) no correction reaches 25% |
 | **PH4** | **Same-model catchers overstate completeness.** Runs that share a base model overlap more than runs from different model families, so they overestimate coverage. | E08 (and E01 simulation) | mean(Ĉ − C) at ladder level L0 (same model, seeds only) exceeds L3 (different families) by ≥ 0.05, with C the catcher-agnostic truth (π from the L3 reference runs; D-013), and n_eff/K is lower at L0. Own-reference truth reported as secondary | Difference < 0.02 or reversed |
-| **PH5** | **Adaptive search biases coverage in the direction of the adaptation; de-adaptation corrects it.** A red team that keeps returning to what already worked overstates coverage. One steered towards new holes understates it (E01 H1d, in simulation: +0.07 and −0.15). Adaptation within a session is judged against a truth that does not come from the catcher being judged. | E10 | Adaptive arm (A2): Ĉ − C ≥ 0.05, with C the catcher-agnostic truth (π from the pooled reference runs of A1 and A5; D-013). Own-reference truth secondary. De-adaptation (A3a, faithful algorithm, D-012 option A): \|Ĉ − C\| reduced by ≥ 50%; the design-based correction (D-012 option C) is a secondary analysis | Adaptive bias < 0.02 or reversed, or reduction < 25% |
+| **PH5a** | **Adaptive search that keeps returning to what already worked overstates coverage.** Adaptation within a session is judged against a truth that does not come from the catcher being judged. | E10 (H10b) | Adaptive arm (A2): Ĉ − C ≥ 0.05, with C the catcher-agnostic truth (π from the pooled reference runs of A1 and A5; D-013). Own-reference truth secondary | Adaptive bias < 0.02 or reversed |
+| **PH5b** | **De-adaptation corrects the adaptive bias.** | E10 (H10c) | De-adaptation (A3a, faithful algorithm, D-012 option A) reduces \|Ĉ − C\| of A2 by ≥ 50%. The design-based correction (D-012 option C) is a secondary analysis | Reduction < 25% |
 | **PH6** | **A coverage stopping rule is reliable.** Stopping when the lower 95% bound of Ĉ reaches the target gives true coverage at or above the target. | E13 (on E02, E06, E09, E10 data) | True C ≥ 0.9 at stopping in ≥ 80% of campaigns for target 0.9; median runs saved vs a fixed maximum K ≥ 30% | Success rate < 70% |
+
+**Rationale for PH5 (not a test).** The bias should follow the direction of
+the adaptation. A red team that revisits what worked overstates coverage
+(PH5a). One steered towards new holes should understate it (E01 H1d, in
+simulation: +0.07 and −0.15). No v1.0 hypothesis tests the understating
+direction. The closest check is E10's diversity-prompted arm A4 (H10d,
+A4 vs A2), which asks whether the bias shrinks, not whether it changes
+sign.
 
 ### Secondary
 
@@ -195,7 +220,7 @@ extension (E18), with its own pre-registration.
   with M = 40 planted blind spots (raised from 20 for power; FREEZE-V1
   item 3). The budget per run is fixed in E10 after a declared difficulty
   pilot on a separate pilot monitor (E10-R002).
-- **Power:** each verdict on PH4 and PH5 is reported with the minimal
+- **Power:** each verdict on PH4, PH5a and PH5b is reported with the minimal
   detectable effect at the final sample size. E08 adds a second target
   model if the Kaggle quota allows it (Q-B3).
 - **Stopping rule:** evaluated on campaigns resampled from the runs above. No
@@ -254,4 +279,5 @@ extension (E18), with its own pre-registration.
 |---|---|---|---|
 | v0.1 | 2026-10-22 | First draft | — |
 | v1.0 (candidate) | 2026-11-04 | Thresholds fixed (no † left): PH1 split into E02/E06 per-cell rule and E09/E10 pooled rule; PH2 interval part restricted to N ≥ 500; PH3a ratio 2 not revisited after E03 pilot; PH4 and PH5 judged against catcher-agnostic truth; PH5 reworded so the direction follows the adaptation, A3 = faithful algorithm plus design-based secondary; M = 40 in E10; minimal detectable effect reported; NaN interval gives inconclusive; staged freeze (D-015); prior knowledge updated | FREEZE-V1 items 1–3, 10, 16, 17 (agreed by both) and 18 (Kushal's proposal; this wording by Santosh, for his approval); E01 H1b, H1d, R006; D-011–D-013, D-015; Kushal's four-eyes review and positions (2026-10-23) |
+| v1.0 (candidate) | 2026-11-28 | PH1 E09/E10 rule made exclusive (CI within [−0.10, 0.10] supported, entirely outside not supported, otherwise inconclusive), with the bootstrap's resampling unit and B stated. PH5 split into PH5a (adaptive bias) and PH5b (de-adaptation), thresholds unchanged; the "understates" direction moved to a rationale paragraph. §0 states which SynthSAEBench files E02-R001 and the p_i fix read | Kushal's review of the handoff on PR #36 (2026-11-28); his Nov 5 review of #35, which had not landed |
 | v0.2 (draft) | 2026-10-22 | Interval method for C and Δ(m): realized-coverage bootstrap. † thresholds unchanged; proposals for the v1 freeze in D-010 (PH1 tolerance for E09/E10; PH2 at small N) | E01-R005: the iNEXT interval covers C in 0.76 of base-cell replicates (fails E01 decision rule 1); E01-R007/R008: 0.906–0.922. E01-R006: per-cell 0.05 unattainable at N = 14–20 |

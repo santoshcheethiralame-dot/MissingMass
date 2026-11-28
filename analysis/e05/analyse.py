@@ -7,7 +7,8 @@ Definitions (E05 §2a; fixed before R001 runs):
   est / oracle Chao2 - 1, per (cell, f, g, pattern) "combination"; MCSE
   alongside.
 - H5a: at f = 0.10, g = 0, average |relative bias| over cells and patterns,
-  for naive and each correction (b at each n_v, d nof1, e1, e2). Reduction =
+  for naive and each correction (b at each n_v, d nof1, e1, e2); (c) Chiu-Chao
+  is reported separately as descriptive (D-020). Reduction =
   1 - |corrected| / |naive|. The best reduction >= 50% supports; < 25% does
   not.
 - H5b: per combination with f >= 0.05, the sign of mean(Ĉ_naive - C). C is
@@ -96,6 +97,13 @@ def main():
         t = dict(source=src, cell=cell, f=f, g=g, pattern=pat, n=len(rs))
         for c in ["naive"] + CORR:
             t[f"{c}_chao2_relbias"], t[f"{c}_chao2_mcse"], t[f"{c}_chao2_failed"] = rel_bias(rs, chao_key(c))
+        # (c) Chiu-Chao, descriptive (E05 §2a, D-020): not in CORR, so never H5a's best correction.
+        # Injections with Q1_hat < 0 or NaN are counted and left out of its bias.
+        ok = [r for r in rs if num(r, "c_q1hat") >= 0]
+        t["c_chao2_relbias"], t["c_chao2_mcse"], _ = rel_bias(ok, "c_chao2")
+        t["c_dropped"] = len(rs) - len(ok)
+        ok0 = [r for r in rs if num(r, "oracle_c_q1hat") >= 0]
+        t["c_oracle_relbias"], _, _ = rel_bias(ok0, "oracle_c_chao2")
         ref = "C" if src == "E01" else "oracle_coverage"
         for c in ("naive", "b50", "b100", "b200", "b500", "e1", "e2"):
             t[f"{c}_cov_bias"], t[f"{c}_cov_mcse"], _ = mean_mcse([num(r, f"{c}_coverage") - num(r, ref) for r in rs])
@@ -154,6 +162,14 @@ def main():
         for t in e01:
             L.append(f"| {t['cell']} | {t['pattern']} | {t['naive_chao2_ci_covers_N']:.2f} | {t['e2_chao2_ci_covers_N']:.2f} | "
                      f"{t['naive_cov_ci_covers_C']:.2f} | {t['oracle_cov_ci_covers_C']:.2f} |")
+    cc = [t for t in table if t["g"] == 0.0 and t["f"] in (0.0, 0.10)]
+    if cc:
+        L += ["", "## (c) Chiu-Chao, descriptive (D-020)", "",
+              "Rel. bias of chao2_adj against oracle Chao2; Q1_hat < 0 or NaN injections dropped and counted.", "",
+              "| source | cell | f | pattern | (c) on oracle history | (c) on injected | dropped | naive |", "|---|---|---|---|---|---|---|---|"]
+        for t in cc:
+            L.append(f"| {t['source']} | {t['cell']} | {t['f']} | {t['pattern']} | {t['c_oracle_relbias']:+.3f} | "
+                     f"{t['c_chao2_relbias']:+.3f} | {t['c_dropped']}/{t['n']} | {t['naive_chao2_relbias']:+.3f} |")
     (out / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))
 

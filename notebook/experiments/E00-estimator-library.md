@@ -90,6 +90,35 @@ worked example. If neither exists, it is marked "unvalidated" in the
 library and may not be a primary estimator.
 <!-- prereg:end -->
 
+## 2b. E00-R005 plan: Chiu-Chao check (2026-11-28, written before the run)
+
+`chiu_chao_q1` and `chao2_adj` were added on 2026-11-23 (Q-D10), after
+E00-R003. No R package implements them, so §2's rule applies: check them
+against worked examples, or mark them unvalidated. Kushal's review on
+PR #36 asks for this check before E05 (c) is reinstated (D-020).
+
+Script: `validation/e00/check_r005.py`. Pass criteria, fixed before the run:
+- **C1, hand examples.** The code equals Eq. 5, 6a and 6b computed by
+  hand: three count tables, one with Q2 = 0 (rel. diff ≤ 1e-12). It
+  returns NaN when Q3 = 0 or Q4 = 0.
+- **C2, algebra.** Use expected homogeneous binomial counts (N = 2 × 10⁶
+  items, rounded), K ∈ {5, 10, 20}, p ∈ {0.2, 0.4}. Then Q̂1 / Q1 must
+  equal (K − 1)(K − 4) / ((K − 2)(K − 3)) within 0.005.
+  - That ratio is what Eq. 5 gives on binomial counts with n → K: 0.667
+    at K = 5, 0.964 at K = 10.
+  - It reaches 1 only as K grows, because Eq. 5 drops the finite-sample
+    factor of Eq. 4b. So the check covers the code, not the method.
+- **C3, simulation, descriptive only.** Error-free histories (no ghosts,
+  no merges), so the observed Q1 is correct.
+  - Worlds: E01 cells with N = 500 and mean p 0.2, homogeneous and
+    logit-normal σ ∈ {1, 2}, K ∈ {5, 10}, 1,000 replicates each.
+  - Reported: mean and median Q̂1 / Q1, the share of NaN, and the mean of
+    chao2_adj / chao2 − 1.
+  - No threshold. This is the bias that (c) brings with it even when f1
+    has no errors.
+
+If C1 or C2 fails, the functions are wrong and E05 (c) stays dropped.
+
 ## 3. Contingencies
 
 | If this happens | Then | Deviation? |
@@ -108,6 +137,7 @@ library and may not be a primary estimator.
 | E00-R002 | Property tests (pytest) | Santosh | succeeded | 2026-10-22 | 2026-10-22 | f792c71 | 377/377 property tests pass (H0c) |
 | E00-R003 | Remaining estimators: Chiu-Chao singleton correction, log-linear (Rcapture), breakaway_nof1, Böhning generalised Chao | Santosh | succeeded | 2026-10-22 | 2026-10-22 | ba80724 | 1744/1744 comparisons pass on 29 datasets: log-linear N, s.e., deviance, AIC, BIC vs Rcapture (12 closedp.t models + 5 interaction designs) max rel. diff 3.0e-12; generalised Chao vs glm 3.7e-15 and = iNEXT Chao2 without covariates; breakaway_nof1 bridge exact (H0a). Chiu-Chao not implemented (contingency; Q-D10) |
 | E00-R004 | Property tests incl. R003 estimators (pytest) | Santosh | succeeded | 2026-10-22 | 2026-10-22 | ba80724+dirty | 595/595 pytest cases pass (377 original + 218 for log-linear models, generalised Chao and the R bridge) (H0c) |
+| E00-R005 | Chiu-Chao singleton correction: hand examples, algebra, error-free simulation | Santosh | succeeded | 2026-11-28 | 2026-11-28 | 6ac7812+dirty | C1 hand examples pass (5 cases), C2 algebra pass (Q1hat/Q1 = (K-1)(K-4)/((K-2)(K-3)): 0.667 at K=5, 0.964 at K=10). C3 error-free simulation, descriptive: mean Q1hat/Q1 0.77-1.02 except homogeneous K=5 (0.18, Q1hat negative in 36%); chao2_adj vs chao2 -15% to +3% (+64% homogeneous K=5) |
 <!-- runs:end -->
 
 ## 5. Results
@@ -205,6 +235,47 @@ lab package on GitHub (SpadeR, iNEXT, iNEXT.3D, iNEXT.4steps,
 iNEXT.beta3D) implements it. Following the contingency, `breakaway_nof1`
 is the f1-free option. Q-D10 stays open; if someone reads the paper,
 implementing and validating the correction is a new E00 run.
+
+### E00-R005: Chiu-Chao singleton correction (2026-11-28)
+
+Q-D10 was answered on 2026-11-23, and this is the new E00 run. Criteria
+are in §2b. Output: `results/E00/E00-R005/`.
+
+- **C1, hand examples: pass.** 5 cases, including Q2 = 0 (Eq. 6b) and the
+  two NaN cases.
+- **C2, algebra: pass.** Q̂1 / Q1 matches (K − 1)(K − 4) / ((K − 2)(K − 3))
+  to 4 decimals:
+
+  | K | Q̂1 / Q1 (p = 0.2 and 0.4) |
+  |---|---|
+  | 5 | 0.667 |
+  | 10 | 0.964 |
+  | 20 | 0.994 |
+
+- **C3, error-free simulation (descriptive; N = 500, 1,000 replicates):**
+
+  | World | K | NaN | Mean Q̂1 / Q1 | Median | chao2_adj / chao2 − 1 | Q̂1 < 0 (post hoc) |
+  |---|---|---|---|---|---|---|
+  | homogeneous | 5 | 3.6% | 0.18 | 0.56 | +0.64 | 36% |
+  | homogeneous | 10 | 0 | 1.02 | 0.97 | +0.03 | 1.3% |
+  | logit-normal σ = 1 | 5 | 0 | 0.84 | 0.80 | −0.07 | 4.9% |
+  | logit-normal σ = 1 | 10 | 0 | 0.91 | 0.88 | −0.04 | 0.1% |
+  | logit-normal σ = 2 | 5 | 0 | 0.77 | 0.72 | −0.15 | 0.5% |
+  | logit-normal σ = 2 | 10 | 0 | 0.81 | 0.75 | −0.10 | 0.3% |
+
+**Reading.**
+- The code computes Eq. 5, 6a and 6b as written. There is still no
+  independent reference, so the functions count as validated for the
+  formula, not the method. They are not primary estimators (§2,
+  exclusions).
+- With correct singletons and heterogeneous detection, Q̂1 shrinks f1 by
+  9–23%, and chao2_adj comes out 4–15% below Chao2.
+- Eq. 5 can go negative when Q4 is small. The last column was computed
+  after the run, as a diagnostic. In the homogeneous K = 5 world, Q4 ≈ 3,
+  and the squared negative Q̂1 in Eq. 6a inflates chao2_adj (+64%).
+- So in E05, (c) is descriptive only. Its bias at zero error is reported
+  next to its ghost-error results, and injections with negative or NaN Q̂1
+  are counted (E05 §2a, D-020).
 
 ### Exploratory
 

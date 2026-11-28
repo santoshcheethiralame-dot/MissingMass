@@ -198,8 +198,10 @@ def chiu_chao_q1(X):
     The paper states it for abundance counts f_k with large n; it is applied
     here to incidence counts Q_k (the same binomial form, n -> K). Eq. 5
     drops the finite-sample factor (n - 2) / (n - 1) of its Eq. 4b, which is
-    not small at K = 5. NaN when Q3 or Q4 is 0. Not validated in E00 (Q-D10
-    answered 2026-11-23; whether E05 (c) and E04 H4c use it is open).
+    not small at K = 5: on homogeneous binomial counts it returns
+    (K-1)(K-4) / ((K-2)(K-3)) times Q1. NaN when Q3 or Q4 is 0, and it can
+    be negative when Q4 is small. Checked in E00-R005 (formula only, no
+    reference implementation); descriptive use only (E05 (c), D-020).
     """
     d = _data(X)
     Q2, Q3, Q4 = d.Q(2), d.Q(3), d.Q(4)

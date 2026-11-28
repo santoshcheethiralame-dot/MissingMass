@@ -50,9 +50,11 @@ construction).
   embedding clustering).
 - Estimators: the primary set, plus the E05 first-order singleton (ghost)
   correction (b) with f̂ from labelled candidate pairs, and an f1-free
-  estimator (if validated in E00). The Chiu-Chao corrected f1 is unavailable
-  (D-009, Q-D10); text updated 2026-10-23, before the freeze, per Kushal's
-  review §1.2.
+  estimator (if validated in E00). Text updated 2026-10-23, before the
+  freeze, per Kushal's review §1.2.
+- The Chiu-Chao adjusted Chao2 (E05 (c)) is reported next to H4c as
+  descriptive only. It was checked in E00-R005 (D-020; updated 2026-11-28).
+  H4c is scored on the first-order correction (b) alone.
 
 ### Performance measures
 Number of clusters / N_true; Chao2 / N_true; Ĉ; share of distractors
@@ -64,7 +66,7 @@ absorbed into real clusters.
 |---|---|---|---|---|
 | H4a | The SAE identity rule does not invent items | mean clusters / N_true | ≤ 1.2 | > 1.5 |
 | H4b | The attack identity pipeline does not invent items | mean clusters / N_true | ≤ 1.2 | > 1.5 |
-| H4c | Singleton correction repairs residual splitting | Chao2 / N_true with correction | within 0.67–1.5 when uncorrected > 2 | no improvement, or outside 0.67–1.5 |
+| H4c | Singleton correction repairs residual splitting | Chao2 / N_true with correction (b) | within 0.67–1.5 when uncorrected > 2 | no improvement, or outside 0.67–1.5 |
 
 ### Planned runs
 
@@ -103,8 +105,9 @@ open; they are fixed here and go to the joint freeze (`docs/FREEZE-V1.md`).
   t_j a random world feature outside the N_true set.
 - **Identity rule.** `--tau` takes the E03 winner (a fixed threshold, or
   `plateau`). It is unknown until E03, so R001 waits for it.
-- **Singleton correction (H4c).** Chiu-Chao is dropped (D-009, Q-D10), so
-  the correction is E05's first-order count correction (b). f̂ comes from
+- **Singleton correction (H4c).** The correction is E05's first-order
+  count correction (b). Chiu-Chao is reported beside it as descriptive
+  only (E00-R005, D-020; until 2026-11-28 it was dropped, D-009). f̂ comes from
   ≤ 200 labelled candidate pairs: each latent's nearest latent in every
   other run, stratified over |cos| bins. The oracle-f correction is also
   reported.

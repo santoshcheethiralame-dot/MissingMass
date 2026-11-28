@@ -25,7 +25,7 @@ evidence. Claims without confirmatory evidence are worded as exploratory.
 | C2. The number of missed failures is not; counts are lower bounds and their intervals miss | PH2 | E01, E02, E09 | Fig. 3 (Chao2 vs truth; CI coverage) | pending |
 | C3. Identity errors dominate the error budget; the plateau diagnostic flags bad thresholds; corrections recover most bias | PH3 | E02, E03, E04, E05 | Fig. 4 (oracle vs matched; threshold sweep) | pending |
 | C4. Auditors that share a base model overstate how complete an audit is | PH4 | E08 (+ E01, E06) | Fig. 5 (similarity ladder) | pending |
-| C5. Adaptive red teams overstate completeness; de-adaptation corrects it | PH5 | E10 | Fig. 6 (arms) | pending |
+| C5. Adaptive red teams overstate completeness; de-adaptation corrects it | PH5a, PH5b | E10 | Fig. 6 (arms) | pending |
 | C6. A lower-bound coverage stopping rule reaches its target in most campaigns and saves effort | PH6 | E13 | Table 2 | pending |
 | C7. Black-box and white-box audit tools find different things | SH1 | E09 Design B | Fig. 7 | pending |
 | C8 (if E15 runs and is novel). Planting known items into a real system calibrates detectability there | SH2 | E15 | Fig. 8 | pending |

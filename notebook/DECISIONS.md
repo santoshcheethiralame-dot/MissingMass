@@ -553,3 +553,59 @@ pre-registration, which is not frozen yet (Stage 2).
   does not, report it as exploratory and say why.
 **Affects pre-registered analysis:** yes, E13 (not frozen yet).
 
+
+## D-018 accepted: scouting round every 10 days (2026-11-28)
+
+**Status:** accepted by Kushal in his review of PR #36 (2026-11-28). He
+runs round 2 on 2026-12-03 (`docs/SCOUTING.md`).
+**Affects pre-registered analysis:** no.
+
+## D-019 update: R-CS is a descriptive comparator outside the E13 lock (2026-11-28)
+
+**Status:** accepted. Proposed by Kushal in his review of PR #36; agreed
+by Santosh. This supersedes D-019's "add a rule R-CS to E13 §2".
+**Context:**
+- D-019's arithmetic was wrong. The 27 and 51 runs hold only if Z₁ = 0.
+  Run 1 always has Z₁ = 1 when it finds anything.
+- With Z₁ = 1 and no new finds afterwards, U(k) first drops below 0.2 at
+  k = 32 and below 0.1 at k = 59 (U(16) = 0.421). At E13's K_max ≤ 16,
+  R-CS equals R-fixed by construction, so a locked R-CS would test nothing.
+**Options considered:**
+- Keep R-CS in the lock with the corrected numbers, and promote the
+  detection-level variant to descriptive. Rejected: it adds locked text
+  with nothing to test.
+- Move R-CS out of the lock: chosen.
+**Decision:**
+- R-CS moves to E13 §2b, after `prereg:end`, as a descriptive comparator.
+  The detection-level variant stays exploratory.
+- The arithmetic goes in related work.
+- The code stays: `crsafety.stopping` and the R-CS line in
+  `analysis/e13/run.py`.
+**Affects pre-registered analysis:** yes. The E13 lock text loses R-CS.
+E13 is not frozen.
+
+## D-020: E05 (c) Chiu-Chao reinstated as descriptive, after an E00 check (2026-11-28)
+
+**Status:** accepted (option B: Kushal and Santosh).
+**Context:**
+- Q-D10 was answered on 2026-11-23, and `chiu_chao_q1` / `chao2_adj` were
+  added (Eq. 5 and 6a/6b, n → K). E05 §2 still said (c) was dropped.
+- E00-R005 (2026-11-28) checked the functions:
+  - hand examples and the algebra on expected binomial counts both pass;
+  - Q̂1 / Q1 = (K − 1)(K − 4) / ((K − 2)(K − 3)) under homogeneity,
+    which is 0.667 at K = 5;
+  - with error-free singletons, Q̂1 shrinks f1 by 9–23% under
+    heterogeneity;
+  - Q̂1 < 0 in 36% of homogeneous K = 5 replicates (a post-hoc
+    diagnostic).
+**Options considered:**
+- A: keep (c) dropped.
+- B: validate in E00, then reinstate (c) as descriptive: chosen.
+**Decision:**
+- E05 (c) is computed on the injected and on the oracle history.
+- Injections with Q̂1 < 0 or NaN are left out of its bias and counted.
+- It is reported in its own table and kept out of H5a's candidate set.
+- E04 H4c is scored on (b). Chiu-Chao is reported beside it.
+**Affects pre-registered analysis:** yes, E05 §2/§2a (methods only, no
+hypothesis or threshold). E05 is not frozen. E04's methods text is also
+updated.
