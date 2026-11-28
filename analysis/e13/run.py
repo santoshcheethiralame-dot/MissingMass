@@ -23,8 +23,8 @@ Summary (H13a-d):
 - H13b: median runs saved by R-lower at 0.9 on the same set.
 - H13c: R-point vs R-lower success on the same set.
 - H13d: R-lower success at 0.9, E10-A2 vs E10-A1.
-- R-CS (D-019): comparator, descriptive only. Success and median runs saved
-  at 0.9 on the H13a set.
+- R-CS (D-019): descriptive comparator, not pre-registered (E13 §2b).
+  Success and median runs saved at 0.9 on the H13a set.
 """
 
 import argparse

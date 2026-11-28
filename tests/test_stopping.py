@@ -54,9 +54,13 @@ def test_new_share():
 
 
 def test_unseen_ucs_needs_many_runs_even_when_nothing_is_new():
-    U = st.unseen_ucs(np.zeros(60))
+    # Run 1 always finds only new items (Z_1 = 1); best case after that is Z = 0.
+    U = st.unseen_ucs(np.r_[1.0, np.zeros(70)])
     assert np.all(np.diff(U) <= 0) and U[0] == 1.0
-    assert int(np.argmax(U < 0.2)) + 1 == 27 and int(np.argmax(U < 0.1)) + 1 == 51
+    assert int(np.argmax(U < 0.2)) + 1 == 32 and int(np.argmax(U < 0.1)) + 1 == 59
+    assert round(float(U[15]), 3) == 0.421
+    U0 = st.unseen_ucs(np.zeros(60))
+    assert int(np.argmax(U0 < 0.2)) + 1 == 27 and int(np.argmax(U0 < 0.1)) + 1 == 51
 
 
 def test_unseen_ucs_covers_a_constant_rate():
