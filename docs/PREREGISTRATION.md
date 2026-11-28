@@ -70,8 +70,13 @@ This is not a blind start. Before v1.0 we had seen:
   [5e-4, 0.4].
 - the literature found by scouting round 1 (2026-11-23,
   `research/notes/scout-2026-11-23.md`). Li et al. (arXiv 2611.15835) led
-  to the E13 comparator R-CS (D-019). Its predicted behaviour comes from the
-  bound's arithmetic, not from data.
+  to the E13 comparator R-CS (D-019). R-CS is descriptive and not
+  pre-registered (E13 §2b). Its predicted behaviour comes from the bound's
+  arithmetic, not from data.
+- E00-R005 (2026-11-28): the check of the Chiu-Chao functions, run on hand
+  examples, expected counts and simulated error-free histories. It
+  produced no E04 or E05 outcome. It led to E05 (c) being reinstated as
+  descriptive (D-020).
 
 We had **not** run any SynthSAEBench SAE on activations. We had not
 compared or matched any SAE features, computed any E02 or E03 outcome,

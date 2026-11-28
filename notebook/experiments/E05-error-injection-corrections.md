@@ -52,8 +52,9 @@ The oracle-history estimates (no error) and the true C and \|U\|.
 - (b) Labelled-subset rates: estimate f and g from n_v ∈ {50, 100, 200, 500}
   labelled pairs (stratified by score bin); then apply the LP correction
   LP × (1 − f̂), and first-order frequency-count corrections for Chao2 and Ĉ.
-- (c) Chiu-Chao singleton-corrected Chao2: not run, since it was not
-  validated in E00 (D-009; Q-D10).
+- (c) Chiu-Chao singleton-corrected Chao2 (Chiu and Chao 2016, Eq. 5 and
+  6a/6b, n → K), **descriptive only**. Checked in E00-R005 (D-020). It is
+  not a candidate correction in H5a.
 - (d) f1-free estimator: `breakaway_nof1`, as specified. No other f1-free
   estimator is added; its failure at K = 10 is reported (FREEZE-V1 item 6;
   pilot E05-R004/R005, prior knowledge).
@@ -137,7 +138,18 @@ merging.
   anchor is never lost). Solved for Q ≥ 0 by non-negative least squares,
   then Chao2 and Ĉ are computed from the corrected counts. Merges are not
   corrected by (b). LP × (1 − f̂) is averaged over all run pairs.
-- (c) Dropped: the Chiu-Chao formula is unavailable (contingency; Q-D10).
+- (c) `crsafety.chao2_adj`, with Q̂1 from `chiu_chao_q1`. Reinstated
+  2026-11-28, before the freeze, after E00-R005 (D-020; Kushal's review on
+  PR #36).
+  - **Computed on two histories:** the injected one, and the oracle one.
+    The oracle value shows the bias (c) has with no identity errors: in
+    E00-R005 it shrinks Q1 by 9–23% at K = 5 and 10.
+  - **Excluded injections:** those with Q̂1 < 0 or NaN (Q3 or Q4 = 0) are
+    left out of its bias and counted next to it. Eq. 5 goes negative when
+    Q4 is small (E00-R005).
+  - **Reported** in its own table in `analysis/e05/analyse.py`. It is kept
+    out of the H5a candidate set, so it cannot become the best
+    correction.
 - (d) `breakaway_nof1` on the incidence frequency counts, through
   `crsafety.rbridge`. **Pilot finding:** at K = 10 it falls back to its
   Poisson model in 59% of injections and is biased (median −18% to −43%).
@@ -188,7 +200,7 @@ it).**
 |---|---|---|
 | No correction works (H5a fails) | Report it as a negative result. Recommend sensitivity bands (estimates across the plausible f, g range) instead of point corrections | No |
 | Multiple imputation too slow on 16k-item histories | Use 10 imputations, or subsample items for the MI arm only | Yes (logged) |
-| Chiu-Chao formula unavailable | Drop (c) | No |
+| (c) is NaN or Q̂1 < 0 in most injections of a cell | Report the share; give no (c) bias for that cell | No |
 
 ## 4. Runs
 

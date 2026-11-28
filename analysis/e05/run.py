@@ -22,6 +22,8 @@ Per injection the rows record:
 - the truth (N, C for E01) and the oracle estimates (Chao2, Ĉ);
 - naive (a);
 - (b) at n_v in {50, 100, 200, 500};
+- (c) Chiu-Chao adjusted Chao2 and its Q1_hat, naive and on the oracle
+  history (descriptive only, D-020; not a candidate in H5a);
 - (d) breakaway_nof1;
 - (e1) the free mixture and (e2) the labelled MI with n_v = 200;
 - (f) Di Consiglio-Tuoto with n_v = 200;
@@ -81,7 +83,8 @@ def one(task, cells=None):
     oci = cr.coverage_interval(det, B=B_CI, seed=rng.integers(2**63))
     row.update(oracle_chao2=oc2[0], oracle_chao2_lo=oc2[2], oracle_chao2_hi=oc2[3],
                oracle_coverage=oci["estimate"], oracle_cov_lo=oci["interval"][0], oracle_cov_hi=oci["interval"][1],
-               oracle_overlap=testbed.overlap_ratio(det) if det.shape[1] > 1 else np.nan)
+               oracle_overlap=testbed.overlap_ratio(det) if det.shape[1] > 1 else np.nan,
+               oracle_c_q1hat=cr.chiu_chao_q1(oracle), oracle_c_chao2=cr.chao2_adj(oracle))
     L = lk.inject(X, f, g, rng, pattern=pat, p=p)
     d = IncidenceData.from_matrix(L.X)
     with warnings.catch_warnings():
@@ -90,7 +93,8 @@ def one(task, cells=None):
         nci = cr.coverage_interval(L.X, B=B_CI, seed=rng.integers(2**63))
         row.update(naive_chao2=nc2[0], naive_chao2_lo=nc2[2], naive_chao2_hi=nc2[3],
                    naive_coverage=nci["estimate"], naive_cov_lo=nci["interval"][0], naive_cov_hi=nci["interval"][1],
-                   naive_lp=lk.lp_corrected(L.X, 0.0), true_ghosts=int(L.is_ghost.sum()), n_merges=L.n_merges)
+                   naive_lp=lk.lp_corrected(L.X, 0.0), true_ghosts=int(L.is_ghost.sum()), n_merges=L.n_merges,
+                   c_q1hat=cr.chiu_chao_q1(d), c_chao2=cr.chao2_adj(d))
         labels = {}
         for nv in N_V:
             labels[nv] = lk.label_bins(L, nv, rng)

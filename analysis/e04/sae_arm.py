@@ -178,6 +178,8 @@ def replicate(T, n_true, rng, noise, tau, n_v, recurrence=0.0, **variants):
                C_hat=cr.coverage(d) if d.S >= 1 else np.nan, f_hat=fh, f_oracle=f_or, impure_clusters=int(impure),
                chao2_corr_ratio=lk.corrected_estimates(d, fh)["chao2"] / n_true,
                chao2_corr_oracle_ratio=lk.corrected_estimates(d, f_or)["chao2"] / n_true,
+               # Chiu-Chao (E05 (c)), descriptive beside H4c (D-020); NaN when Q1_hat < 0 or undefined
+               chao2_cc_ratio=cr.chao2_adj(d) / n_true if cr.chiu_chao_q1(d) >= 0 else np.nan,
                Q=np.bincount(d.y, minlength=K + 1)[1:].tolist())
     # freeze option 2 (E04 §2a): the same runs without split latents, scored on plain + absorbed only
     dirs2 = [r[0][[k != "split" for k in r[2]]] for r in runs]
@@ -213,7 +215,7 @@ def summarise(rows):
         g = lambda k: np.array([r.get(k, np.nan) for r in R], float)  # noqa: E731
         lev[n] = dict(reps=len(R), failed=sum(r["n_true"] == n and r["status"] != "ok" for r in rows),
                       **{f"{k}_mean": float(np.nanmean(g(k))) for k in
-                         ("ratio", "chao2_ratio", "chao2_corr_ratio", "chao2_corr_oracle_ratio", "C_hat", "f_hat",
+                         ("ratio", "chao2_ratio", "chao2_corr_ratio", "chao2_corr_oracle_ratio", "chao2_cc_ratio", "C_hat", "f_hat",
                           "f_oracle", "impure_clusters", "ratio_nosplit", "chao2_ratio_nosplit", "C_hat_nosplit")
                          if any(k in r for r in R)},
                       ratio_mcse=mcse(g("ratio")), chao2_ratio_mcse=mcse(g("chao2_ratio")),

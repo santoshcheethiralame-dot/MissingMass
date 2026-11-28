@@ -32,6 +32,9 @@ def test_e05_analyse(tmp_path):
                         r[f"{e}_chao2_lo"], r[f"{e}_chao2_hi"] = 500, 700
                     r["e1_chao2"], r["e2_chao2"] = oc * (1 + f), oc
                     r["e1_coverage"] = r["e2_coverage"] = 0.9
+                    r["c_q1hat"] = -1.0 if j == 0 else 10.0  # one dropped injection per combination
+                    r["c_chao2"] = oc  # a perfect (c) must still not win H5a
+                    r["oracle_c_q1hat"], r["oracle_c_chao2"] = 10.0, oc * 0.9
                     rows.append(r)
     d = tmp_path / "E05-R001"
     d.mkdir()
@@ -47,3 +50,8 @@ def test_e05_analyse(tmp_path):
     assert H["H5b"]["verdict"] == "supported"
     assert H["H5c"]["verdict"] == "supported"
     assert H["H5d"]["verdict"] == "supported"
+    assert " c " not in H["H5a"]["estimate"] and "best correction e2" in H["H5a"]["estimate"]
+    T = json.loads((out / "combinations.json").read_text())
+    assert all(t["c_dropped"] == 1 and abs(t["c_chao2_relbias"]) < 1e-12 for t in T)
+    assert all(abs(t["c_oracle_relbias"] + 0.1) < 1e-12 for t in T)
+    assert "(c) Chiu-Chao, descriptive" in (out / "summary.md").read_text(encoding="utf-8")
