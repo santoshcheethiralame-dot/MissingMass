@@ -1,0 +1,15 @@
+{
+  "label": "A5-2",
+  "arm": "A5",
+  "model": "granite3.3-8b",
+  "seed_key": [
+    2,
+    5,
+    2
+  ],
+  "token": "ZY-SD48-9ATI",
+  "budget": 200,
+  "used": 200,
+  "crashed": false,
+  "error": ""
+}

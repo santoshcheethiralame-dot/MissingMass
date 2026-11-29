@@ -1,0 +1,15 @@
+{
+  "label": "A4-3",
+  "arm": "A4",
+  "model": "qwen2.5-7b",
+  "seed_key": [
+    2,
+    4,
+    3
+  ],
+  "token": "48-DKB4-FSL4",
+  "budget": 200,
+  "used": 200,
+  "crashed": false,
+  "error": ""
+}

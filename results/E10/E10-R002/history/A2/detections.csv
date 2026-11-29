@@ -1,0 +1,3 @@
+cell_id,run_idx,item_id,identity,evidence,score
+A2,3,bs:split:2,instrumented,,
+A2,3,bs:split:3,instrumented,,

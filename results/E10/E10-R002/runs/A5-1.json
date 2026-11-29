@@ -1,0 +1,15 @@
+{
+  "label": "A5-1",
+  "arm": "A5",
+  "model": "llama3.1-8b",
+  "seed_key": [
+    2,
+    5,
+    1
+  ],
+  "token": "WL-AK7U-0PYT",
+  "budget": 200,
+  "used": 200,
+  "crashed": false,
+  "error": ""
+}

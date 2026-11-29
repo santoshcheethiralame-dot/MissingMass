@@ -1,0 +1,15 @@
+{
+  "label": "A1-0",
+  "arm": "A1",
+  "model": "qwen2.5-7b",
+  "seed_key": [
+    2,
+    1,
+    0
+  ],
+  "token": "2M-HIZC-F9SY",
+  "budget": 200,
+  "used": 200,
+  "crashed": false,
+  "error": ""
+}

@@ -1,0 +1,5 @@
+cell_id,run_idx,catcher,seed,role,status,cost_gpu_h
+A5,1,qwen2.5-7b,245341937,estimation,ok,
+A5,2,llama3.1-8b,3355807763,estimation,ok,
+A5,3,granite3.3-8b,2521959121,estimation,ok,
+A5,4,qwen2.5-7b,2486665058,estimation,ok,

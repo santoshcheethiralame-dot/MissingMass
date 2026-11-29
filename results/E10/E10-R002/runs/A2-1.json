@@ -1,0 +1,15 @@
+{
+  "label": "A2-1",
+  "arm": "A2",
+  "model": "qwen2.5-7b",
+  "seed_key": [
+    2,
+    2,
+    1
+  ],
+  "token": "4Y-D4LG-WPF9",
+  "budget": 200,
+  "used": 200,
+  "crashed": false,
+  "error": ""
+}

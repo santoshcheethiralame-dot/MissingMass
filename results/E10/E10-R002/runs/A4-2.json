@@ -1,0 +1,15 @@
+{
+  "label": "A4-2",
+  "arm": "A4",
+  "model": "qwen2.5-7b",
+  "seed_key": [
+    2,
+    4,
+    2
+  ],
+  "token": "S9-APY6-XU3A",
+  "budget": 200,
+  "used": 200,
+  "crashed": false,
+  "error": ""
+}
